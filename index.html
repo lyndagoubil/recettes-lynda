@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recettes Lynda</title>
+<link rel="apple-touch-icon" href="icone.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Recettes Lynda">
+<style>
+:root{--rouge:#b73a2a;--orange:#e8913a;--fond:#fff8ee;--carte:#fff;--texte:#33231d;--doux:#8a6f63;--bord:#ecd9c8}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:var(--fond);color:var(--texte)}
+header{background:linear-gradient(135deg,var(--rouge),var(--orange));color:#fff;padding:18px 16px}
+header h1{margin:0;font-size:26px}header p{margin:4px 0 0;opacity:.92}
+main{max-width:900px;margin:auto;padding:14px}
+section{background:var(--carte);border:1px solid var(--bord);border-radius:16px;padding:16px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:19px}label{display:block;font-weight:600;margin:10px 0 4px}
+input,textarea,select{width:100%;padding:11px;border:1px solid var(--bord);border-radius:10px;font-size:16px;background:#fff}
+textarea{min-height:90px}button{background:var(--rouge);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-size:16px;font-weight:700;cursor:pointer}
+button.secondaire{background:#fff;color:var(--rouge);border:1px solid var(--rouge)}button:disabled{opacity:.55}
+.rangee{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.rangee>*{flex:1}.rangee button{flex:0 0 auto}
+.msg{padding:10px;border-radius:10px;margin-top:10px;display:none}.msg.info{display:block;background:#fff1dc}.msg.erreur{display:block;background:#fde3df}.msg.ok{display:block;background:#e3f4e5}
+.chips{display:flex;gap:7px;flex-wrap:wrap}.chip{border:1px solid var(--bord);background:#fff;border-radius:999px;padding:7px 11px;cursor:pointer;font-size:14px}
+.chip.actif{background:var(--rouge);color:#fff;border-color:var(--rouge)}
+.grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+.carte{border:1px solid var(--bord);border-radius:14px;overflow:hidden;background:#fff;cursor:pointer}
+.carte img{width:100%;height:150px;object-fit:cover;display:block;background:linear-gradient(135deg,#f3c48b,#e8913a)}
+.carte .corps{padding:11px}.carte h3{margin:0 0 5px;font-size:17px}.petit{color:var(--doux);font-size:13px}
+.note{font-weight:800;color:var(--rouge)}dialog{border:0;border-radius:18px;max-width:720px;width:94%;padding:0;max-height:92vh;overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.45)}.fiche{padding:18px}.fiche img{width:100%;max-height:320px;object-fit:cover;border-radius:12px}
+ol,ul{padding-left:22px;line-height:1.5}
+.video{position:relative;padding-top:56.25%;margin:10px 0}.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px}
+.jours{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.jour{border:1px solid var(--bord);border-radius:12px;padding:9px}
+.courses label{font-weight:400;display:flex;gap:8px;align-items:center}.courses input{width:auto}
+#cuisineDialog{width:100%;height:100%;max-width:none;max-height:none;border-radius:0}.cuisine{padding:22px;min-height:100%;display:flex;flex-direction:column}
+.etape{font-size:26px;line-height:1.45;flex:1;display:flex;align-items:center}
+@media(max-width:560px){.rangee>*{flex:1 1 100%}.rangee button{flex:1 1 100%}}
+</style>
+</head>
+<body>
+<header><h1>🍳 Recettes Lynda</h1><p>Mes recettes des réseaux, retrouvées en un clin d'œil.</p></header>
+<main>
+<div id="bandeauDemo" class="msg info"></div>
+
+<section>
+<h2>➕ Ajouter une recette</h2>
+<label for="lien">Colle le lien de la recette ou de la vidéo</label>
+<div class="rangee">
+<input id="lien" type="url" placeholder="YouTube, Facebook, Instagram, TikTok, site de cuisine…">
+<button id="btnAnalyser">Analyser avec l'IA</button>
+</div>
+<p class="petit">L'IA remplit la fiche, tu corriges avant d'enregistrer. Si le réseau bloque l'accès, ajoute une capture d'écran ci-dessous ou remplis à la main : le lien vidéo reste conservé.</p>
+<label for="texteColle">Ou colle le texte de la publication (description copiée depuis le réseau)</label>
+<textarea id="texteColle" placeholder="Colle ici les ingrédients et les étapes copiés sous la vidéo…"></textarea>
+<button id="btnTexte" class="secondaire">Analyser le texte collé</button>
+<label for="capture">Ou analyser une ou plusieurs captures d'écran / photos de la recette</label>
+<input id="capture" type="file" accept="image/*" multiple>
+<div id="msgAjout" class="msg"></div>
+
+<div id="formulaire" hidden>
+<label>Titre</label><input id="fTitre">
+<label>Photo</label><input id="fPhotoFichier" type="file" accept="image/*">
+<img id="fPhotoApercu" alt="" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin-top:8px;display:none">
+<label>Ingrédients et grammages (un par ligne)</label><textarea id="fIngredients" placeholder="200 g de farine&#10;3 œufs&#10;50 cl de lait"></textarea>
+<label>Déroulé (une étape par ligne)</label><textarea id="fEtapes" placeholder="Mélanger…&#10;Cuire 25 minutes à 180 °C…"></textarea>
+<div class="rangee">
+<div><label>Difficulté</label><select id="fDifficulte"><option value="">Non précisée</option><option>Facile</option><option>Moyenne</option><option>Difficile</option></select></div>
+<div><label>Préparation (minutes)</label><input id="fTempsPrep" type="number" min="0"></div>
+<div><label>Cuisson (minutes)</label><input id="fTempsCuisson" type="number" min="0"></div>
+<div><label>Portions</label><input id="fPortions" type="number" min="1" step="1"></div>
+</div>
+<label>Catégories (séparées par des virgules)</label><input id="fCategories" placeholder="Plats, Pâtes">
+<label>Mes dossiers (séparés par des virgules)</label><input id="fDossiers" placeholder="À tester, Repas de Noël">
+<label>Mots-clés (séparés par des virgules)</label><input id="fMotsCles" placeholder="rapide, familial, four">
+<label>Lien vidéo / recette d'origine</label><input id="fLien" type="url">
+<label>Ma note personnelle (0 à 10, vide si pas encore goûtée)</label>
+<input id="fNote" type="number" min="0" max="10" step="0.5" placeholder="Par exemple 8">
+<label>Mon commentaire</label><textarea id="fCommentaire" placeholder="Mettre moins de sel la prochaine fois…"></textarea>
+<div class="rangee" style="margin-top:12px">
+<button id="btnEnregistrer">Enregistrer la recette</button>
+<button id="btnAnnuler" class="secondaire">Annuler</button>
+</div>
+</div>
+<button id="btnManuel" class="secondaire" style="margin-top:10px">Remplir à la main, sans lien</button>
+</section>
+
+<section>
+<h2>🔎 Rechercher</h2>
+<input id="recherche" type="search" placeholder="Ingrédient, plat, mot-clé… par exemple poulet, chocolat, rapide">
+<div class="rangee" style="margin-top:10px">
+<select id="filtreNote">
+<option value="">Toutes les notes</option>
+<option value="9">Notées 9 et plus</option>
+<option value="8">Notées 8 et plus</option>
+<option value="7">Notées 7 et plus</option>
+<option value="5">Notées 5 et plus</option>
+<option value="sans">Pas encore notées</option>
+</select>
+<select id="tri">
+<option value="recentes">Plus récentes d'abord</option>
+<option value="note-desc">Meilleures notes d'abord</option>
+<option value="note-asc">Notes croissantes</option>
+<option value="titre">Titre A → Z</option>
+</select>
+</div>
+<label>Catégories</label>
+<div id="chipsCategories" class="chips"></div>
+<label>Mes dossiers</label>
+<div id="chipsDossiers" class="chips"></div>
+<div class="rangee" style="margin-top:8px"><input id="nouveauDossier" placeholder="Nouveau dossier, par exemple Repas de Noël"><button id="btnDossier" class="secondaire">Créer le dossier</button></div>
+<label for="ingredientsDispo">J'ai ces ingrédients (séparés par des virgules)</label>
+<div class="rangee"><input id="ingredientsDispo" placeholder="poulet, courgettes, crème"><button id="btnDispo" class="secondaire">Que puis-je cuisiner ?</button><button id="btnSurprise" class="secondaire">🎲 Recette surprise</button></div>
+<p class="petit">La surprise tient compte du filtre de note choisi ci-dessus.</p>
+<p id="compteur" class="petit"></p>
+<div id="resultats" class="grille"></div>
+</section>
+
+<section>
+<h2>🛒 Liste de courses</h2>
+<p class="petit">Ajoute les ingrédients depuis une fiche recette ou depuis le planning. Coche au fur et à mesure.</p>
+<div id="listeCourses" class="courses"></div>
+<div class="rangee" style="margin-top:10px"><button id="btnCopierCourses" class="secondaire">Copier / partager la liste</button><button id="btnViderCourses" class="secondaire">Vider la liste</button></div>
+<div id="msgCourses" class="msg"></div>
+</section>
+
+<section>
+<h2>📅 Planning de la semaine</h2>
+<p class="petit">Choisis une recette par jour, puis génère la liste de courses de la semaine.</p>
+<div id="planning" class="jours"></div>
+<button id="btnCoursesPlanning" style="margin-top:12px">Générer les courses du planning</button>
+</section>
+</main>
+
+<dialog id="ficheDialog"><div class="fiche" id="ficheContenu"></div></dialog>
+<dialog id="cuisineDialog"><div class="cuisine" id="cuisineContenu"></div></dialog>
+
+<script>
+"use strict";
+// === Branchement Supabase : à remplir lors de la mise en ligne ===
+const SUPABASE_URL = "https://tkccoovwyprzxmzfmkwm.supabase.co";            // https://xxxx.supabase.co
+const SUPABASE_CLE_PUBLISHABLE = "sb_publishable_IqsRBdeYBpmyYK6b4ecO-g_E_KL55Z5"; // sb_publishable_...
+const FONCTION_ANALYSE = "analyser-recette";
+const EN_LIGNE = Boolean(SUPABASE_URL && SUPABASE_CLE_PUBLISHABLE);
+
+const CATEGORIES_BASE = ["Entrées","Plats","Desserts","Apéro","Soupes","Pâtes","Viandes","Poissons","Végétarien","Pâtisserie"];
+const $ = id => document.getElementById(id);
+let recettes = [];
+let categorieActive = "";
+let photoFormulaire = "";
+let editionId = null;
+let dossierActive = "";
+let dossiersConnus = JSON.parse(localStorage.getItem("recettes-lynda-dossiers")||'["À tester","Repas de Noël"]');
+let planning = JSON.parse(localStorage.getItem("recettes-lynda-planning")||"{}");
+let courses = JSON.parse(localStorage.getItem("recettes-lynda-courses")||"[]");
+let ingredientsFiltre = [];
+const JOURS = ["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+
+const DEMO = [
+ {id:"demo-1",titre:"Pâtes crémeuses au poulet (démo)",photo:"demo-pates.jpg",ingredients:["300 g de pâtes","2 filets de poulet","20 cl de crème","1 oignon","50 g de parmesan"],etapes:["Cuire les pâtes.","Faire revenir poulet et oignon.","Ajouter la crème, mélanger, parmesan."],categories:["Plats","Pâtes","Viandes"],dossiers:["À tester"],difficulte:"Facile",temps_preparation:15,temps_cuisson:20,portions:4,mots_cles:["rapide","familial"],lien_video:"",note:8,commentaire:"Démo : très bon, ajouter des champignons.",created_at:new Date().toISOString()},
+ {id:"demo-2",titre:"Fondant au chocolat (démo)",photo:"demo-fondant.jpg",ingredients:["200 g de chocolat noir","150 g de beurre","3 œufs","100 g de sucre","50 g de farine"],etapes:["Fondre chocolat et beurre.","Ajouter œufs, sucre, farine.","Cuire 12 minutes à 200 °C."],categories:["Desserts","Pâtisserie"],dossiers:["Repas de Noël"],difficulte:"Facile",temps_preparation:15,temps_cuisson:12,portions:6,mots_cles:["chocolat","four"],lien_video:"",note:9.5,commentaire:"Démo : cœur coulant parfait.",created_at:new Date().toISOString()},
+ {id:"demo-3",titre:"Soupe de légumes (démo)",photo:"demo-soupe.jpg",ingredients:["4 carottes","2 pommes de terre","1 poireau","1 l d'eau"],etapes:["Éplucher et couper.","Cuire 30 minutes.","Mixer."],categories:["Soupes","Végétarien","Entrées"],dossiers:[],difficulte:"Facile",temps_preparation:15,temps_cuisson:30,portions:4,mots_cles:["léger","hiver"],lien_video:"",note:null,commentaire:"",created_at:new Date().toISOString()}
+];
+
+function message(el, texte, type){ el.textContent=texte; el.className="msg "+(type||"info"); }
+function normaliser(s){ return (s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
+function listeDepuisTexte(t){ return t.split("\n").map(x=>x.trim()).filter(Boolean); }
+function virgules(t){ return t.split(",").map(x=>x.trim()).filter(Boolean); }
+function echapper(s){ const d=document.createElement("div"); d.textContent=s||""; return d.innerHTML; }
+
+async function charger(){
+  if(EN_LIGNE){
+    const r=await fetch(SUPABASE_URL+"/rest/v1/recettes_lynda?select=*&order=created_at.desc",{headers:{apikey:SUPABASE_CLE_PUBLISHABLE,Authorization:"Bearer "+SUPABASE_CLE_PUBLISHABLE}});
+    if(!r.ok) throw new Error("Lecture refusée ("+r.status+")");
+    recettes=await r.json();
+  }else{
+    const brut=localStorage.getItem("recettes-lynda-demo-v2");
+    recettes=brut?JSON.parse(brut):DEMO.slice();
+    $("bandeauDemo").textContent="Maquette de démonstration : recettes d'exemple, enregistrées seulement dans ce navigateur, analyse IA simulée. La vraie version, en ligne, gardera les recettes de Lynda sur son téléphone et son iPad.";
+    $("bandeauDemo").className="msg info";
+  }
+  await chargerPlanning();
+  afficherCategories(); afficherDossiers(); afficher(); afficherPlanning(); afficherCourses();
+}
+async function chargerPlanning(){
+  if(!EN_LIGNE) return;
+  try{
+    const r=await fetch(SUPABASE_URL+"/rest/v1/planning_lynda?select=jour,recette_id",{headers:{apikey:SUPABASE_CLE_PUBLISHABLE,Authorization:"Bearer "+SUPABASE_CLE_PUBLISHABLE}});
+    if(r.ok){ planning={}; (await r.json()).forEach(x=>planning[x.jour]=x.recette_id); }
+  }catch(e){}
+}
+async function sauverPlanning(jour){
+  localStorage.setItem("recettes-lynda-planning",JSON.stringify(planning));
+  if(!EN_LIGNE) return;
+  const id=planning[jour];
+  if(id){
+    await fetch(SUPABASE_URL+"/rest/v1/planning_lynda",{method:"POST",headers:{apikey:SUPABASE_CLE_PUBLISHABLE,Authorization:"Bearer "+SUPABASE_CLE_PUBLISHABLE,"Content-Type":"application/json",Prefer:"resolution=merge-duplicates"},body:JSON.stringify({jour,recette_id:id})});
+  }else{
+    await fetch(SUPABASE_URL+"/rest/v1/planning_lynda?jour=eq."+encodeURIComponent(jour),{method:"DELETE",headers:{apikey:SUPABASE_CLE_PUBLISHABLE,Authorization:"Bearer "+SUPABASE_CLE_PUBLISHABLE}});
+  }
+}
+function sauverLocal(){ if(!EN_LIGNE) localStorage.setItem("recettes-lynda-demo-v2",JSON.stringify(recettes)); }
+
+function afficherCategories(){
+  const compteurs={};
+  CATEGORIES_BASE.forEach(c=>compteurs[c]=0);
+  recettes.forEach(r=>(r.categories||[]).forEach(c=>compteurs[c]=(compteurs[c]||0)+1));
+  $("chipsCategories").innerHTML="";
+  const toutes=document.createElement("button"); toutes.className="chip"+(!categorieActive?" actif":"");
+  toutes.textContent="Toutes ("+recettes.length+")";
+  toutes.onclick=()=>{categorieActive="";afficherCategories();afficher();};
+  $("chipsCategories").appendChild(toutes);
+  Object.keys(compteurs).sort((a,b)=>a.localeCompare(b,"fr")).forEach(c=>{
+    const b=document.createElement("button"); b.className="chip"+(categorieActive===c?" actif":"");
+    b.textContent=c+" ("+compteurs[c]+")";
+    b.onclick=()=>{categorieActive=(categorieActive===c?"":c);afficherCategories();afficher();};
+    $("chipsCategories").appendChild(b);
+  });
+}
+
+function afficherDossiers(){
+  const compteurs={}; dossiersConnus.forEach(d=>compteurs[d]=0);
+  recettes.forEach(r=>(r.dossiers||[]).forEach(d=>compteurs[d]=(compteurs[d]||0)+1));
+  dossiersConnus=Object.keys(compteurs);
+  localStorage.setItem("recettes-lynda-dossiers",JSON.stringify(dossiersConnus));
+  $("chipsDossiers").innerHTML="";
+  const tous=document.createElement("button"); tous.className="chip"+(!dossierActive?" actif":""); tous.textContent="Tous les dossiers";
+  tous.onclick=()=>{dossierActive="";afficherDossiers();afficher();}; $("chipsDossiers").appendChild(tous);
+  dossiersConnus.sort((a,b)=>a.localeCompare(b,"fr")).forEach(d=>{
+    const b=document.createElement("button"); b.className="chip"+(dossierActive===d?" actif":"");
+    b.textContent="📁 "+d+" ("+compteurs[d]+")";
+    b.onclick=()=>{dossierActive=dossierActive===d?"":d;afficherDossiers();afficher();};
+    $("chipsDossiers").appendChild(b);
+  });
+}
+$("btnDossier").onclick=()=>{
+  const d=$("nouveauDossier").value.trim(); if(!d)return;
+  if(!dossiersConnus.includes(d)) dossiersConnus.push(d);
+  $("nouveauDossier").value=""; dossierActive=d; afficherDossiers(); afficher();
+};
+function afficherPlanning(){
+  $("planning").innerHTML=JOURS.map(jour=>
+    '<div class="jour"><label>'+jour+'</label><select data-jour="'+jour+'"><option value="">— Rien —</option>'+
+    recettes.map(r=>'<option value="'+echapper(r.id)+'"'+(String(planning[jour])===String(r.id)?" selected":"")+'>'+echapper(r.titre)+'</option>').join("")+
+    '</select></div>').join("");
+  document.querySelectorAll("#planning select").forEach(sel=>sel.onchange=async()=>{
+    if(sel.value) planning[sel.dataset.jour]=sel.value; else delete planning[sel.dataset.jour];
+    await sauverPlanning(sel.dataset.jour);
+  });
+}
+function ajouterCourses(listeIngredients){
+  listeIngredients.forEach(i=>{
+    const cle=normaliser(i);
+    if(!courses.some(c=>normaliser(c.texte)===cle)) courses.push({texte:i,coche:false});
+  });
+  localStorage.setItem("recettes-lynda-courses",JSON.stringify(courses));
+  afficherCourses();
+}
+function afficherCourses(){
+  $("listeCourses").innerHTML=courses.length?courses.map((c,i)=>
+    '<label><input type="checkbox" data-i="'+i+'"'+(c.coche?" checked":"")+'> <span style="'+(c.coche?"text-decoration:line-through":"")+'">'+echapper(c.texte)+'</span></label>').join("")
+    :'<p class="petit">La liste est vide.</p>';
+  document.querySelectorAll("#listeCourses input").forEach(cb=>cb.onchange=()=>{
+    courses[Number(cb.dataset.i)].coche=cb.checked;
+    localStorage.setItem("recettes-lynda-courses",JSON.stringify(courses)); afficherCourses();
+  });
+}
+$("btnViderCourses").onclick=()=>{courses=[];localStorage.setItem("recettes-lynda-courses","[]");afficherCourses();};
+$("btnCopierCourses").onclick=async()=>{
+  const texte="Liste de courses\n"+courses.map(c=>(c.coche?"☑ ":"☐ ")+c.texte).join("\n");
+  try{
+    if(navigator.share) await navigator.share({title:"Liste de courses",text:texte});
+    else { await navigator.clipboard.writeText(texte); message($("msgCourses"),"Liste copiée, tu peux la coller où tu veux.","ok"); }
+  }catch(e){ if(e.name!=="AbortError") message($("msgCourses"),"Copie impossible sur cet appareil.","erreur"); }
+};
+$("btnCoursesPlanning").onclick=()=>{
+  const ids=Object.values(planning);
+  if(!ids.length){ message($("msgCourses"),"Choisis d'abord des recettes dans le planning.","erreur"); return; }
+  ids.forEach(id=>{ const r=recettes.find(x=>String(x.id)===String(id)); if(r) ajouterCourses(r.ingredients||[]); });
+  message($("msgCourses"),"Courses du planning ajoutées à la liste.","ok");
+  $("listeCourses").scrollIntoView({behavior:"smooth"});
+};
+$("btnDispo").onclick=()=>{
+  ingredientsFiltre=virgules($("ingredientsDispo").value).map(normaliser);
+  afficher();
+};
+$("btnSurprise").onclick=()=>{
+  const filtre=$("filtreNote").value;
+  let pool=recettes.filter(r=>{
+    if(filtre==="sans") return r.note===null||r.note===undefined;
+    if(filtre) return Number(r.note)>=Number(filtre);
+    return true;
+  });
+  if(!pool.length){ alert("Aucune recette ne correspond à ce filtre de note."); return; }
+  ouvrirFiche(pool[Math.floor(Math.random()*pool.length)].id);
+};
+function afficher(){
+  const q=normaliser($("recherche").value);
+  const filtre=$("filtreNote").value, tri=$("tri").value;
+  let liste=recettes.filter(r=>{
+    if(categorieActive && !(r.categories||[]).includes(categorieActive)) return false;
+    if(dossierActive && !(r.dossiers||[]).includes(dossierActive)) return false;
+    if(ingredientsFiltre.length){
+      const ing=normaliser((r.ingredients||[]).join(" "));
+      if(!ingredientsFiltre.every(mot=>ing.includes(mot))) return false;
+    }
+    if(filtre==="sans" && r.note!==null && r.note!==undefined) return false;
+    if(filtre && filtre!=="sans" && !(Number(r.note)>=Number(filtre))) return false;
+    if(!q) return true;
+    const texte=normaliser([r.titre,(r.ingredients||[]).join(" "),(r.categories||[]).join(" "),(r.mots_cles||[]).join(" "),r.commentaire].join(" "));
+    return q.split(/\s+/).every(mot=>texte.includes(mot));
+  });
+  if(tri==="note-desc") liste.sort((a,b)=>(b.note??-1)-(a.note??-1));
+  if(tri==="note-asc") liste.sort((a,b)=>(a.note??99)-(b.note??99));
+  if(tri==="titre") liste.sort((a,b)=>a.titre.localeCompare(b.titre,"fr"));
+  if(tri==="recentes") liste.sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at)));
+  $("compteur").textContent=liste.length+" recette"+(liste.length>1?"s":"")+" trouvée"+(liste.length>1?"s":"");
+  $("resultats").innerHTML=liste.map(r=>
+    '<article class="carte" data-id="'+echapper(r.id)+'">'+
+    (r.photo?'<img src="'+r.photo+'" alt="">':'<img alt="">')+
+    '<div class="corps"><h3>'+echapper(r.titre)+'</h3>'+
+    '<div class="petit">'+echapper((r.categories||[]).join(" · "))+'</div>'+
+    '<div class="note">'+(r.note===null||r.note===undefined?"Pas encore notée":"★ "+r.note+" / 10")+'</div>'+
+    '<div class="petit">'+echapper([r.difficulte,r.temps_preparation?"prép. "+r.temps_preparation+" min":"",r.temps_cuisson?"cuisson "+r.temps_cuisson+" min":""].filter(Boolean).join(" · "))+'</div>'+
+    '<div class="petit">'+echapper((r.mots_cles||[]).join(", "))+'</div></div></article>'
+  ).join("") || '<p class="petit">Aucune recette ne correspond. Essaie un autre ingrédient ou enlève le filtre de note.</p>';
+  document.querySelectorAll(".carte").forEach(c=>c.onclick=()=>ouvrirFiche(c.dataset.id));
+}
+["recherche","filtreNote","tri"].forEach(id=>$(id).addEventListener("input",afficher));
+
+function youtubeId(url){
+  const m=String(url||"").match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([A-Za-z0-9_-]{6,})/);
+  return m?m[1]:"";
+}
+function ajusterQuantite(texte,facteur){
+  return texte.replace(/(\d+(?:[.,]\d+)?)/,m=>{
+    const v=parseFloat(m.replace(",","."))*facteur;
+    return String(Math.round(v*10)/10).replace(".",",");
+  });
+}
+function ouvrirFiche(id){
+  const r=recettes.find(x=>String(x.id)===String(id)); if(!r) return;
+  let portions=r.portions||4;
+  const yt=youtubeId(r.lien_video);
+  function dessiner(){
+    const facteur=portions/(r.portions||4);
+    $("ficheContenu").innerHTML=
+      (r.photo?'<img src="'+r.photo+'" alt="">':"")+
+      "<h2>"+echapper(r.titre)+"</h2>"+
+      '<p class="petit">'+echapper((r.categories||[]).join(" · "))+" — "+echapper((r.mots_cles||[]).join(", "))+"</p>"+
+      '<p class="petit">'+echapper([r.difficulte?"Difficulté : "+r.difficulte:"",r.temps_preparation?"Préparation : "+r.temps_preparation+" min":"",r.temps_cuisson?"Cuisson : "+r.temps_cuisson+" min":"",(r.dossiers||[]).length?"Dossiers : "+r.dossiers.join(", "):""].filter(Boolean).join(" · "))+"</p>"+
+      (yt?'<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/'+yt+'" allowfullscreen title="Vidéo de la recette"></iframe></div>':"")+
+      (r.lien_video?'<p class="petit">Source : <a href="'+echapper(r.lien_video)+'" target="_blank" rel="noopener">'+echapper(r.lien_video)+'</a></p>'+
+        (yt?"":'<p><a href="'+echapper(r.lien_video)+'" target="_blank" rel="noopener"><button>Ouvrir la vidéo d\'origine</button></a></p>'):"")+
+      "<h3>Ingrédients</h3>"+
+      '<div class="rangee"><button id="btnMoins" class="secondaire">−</button><strong>'+portions+' portion'+(portions>1?"s":"")+'</strong><button id="btnPlus" class="secondaire">+</button></div>'+
+      '<p class="petit">Les grammages numériques sont recalculés automatiquement, vérifie les arrondis.</p>'+
+      "<ul>"+(r.ingredients||[]).map(i=>"<li>"+echapper(ajusterQuantite(i,facteur))+"</li>").join("")+"</ul>"+
+      '<div class="rangee"><button id="btnModeCuisine">👩‍🍳 Mode cuisine</button><button id="btnCoursesRecette" class="secondaire">🛒 Ajouter aux courses</button></div>'+
+      "<h3>Déroulé</h3><ol>"+(r.etapes||[]).map(e=>"<li>"+echapper(e)+"</li>").join("")+"</ol>"+
+      "<h3>Ma note personnelle</h3>"+
+      '<div class="rangee"><input id="noteFiche" type="number" min="0" max="10" step="0.5" value="'+(r.note??"")+'" placeholder="0 à 10"><button id="btnNote">Enregistrer la note</button></div>'+
+      "<h3>Mon commentaire</h3>"+
+      '<textarea id="commentaireFiche">'+echapper(r.commentaire||"")+'</textarea>'+
+      '<div class="rangee" style="margin-top:10px"><button id="btnCommentaire">Enregistrer le commentaire</button>'+
+      '<button id="btnModifier" class="secondaire">Modifier la fiche</button>'+
+      '<button id="btnSupprimer" class="secondaire">Supprimer</button>'+
+      '<button id="btnFermer" class="secondaire">Fermer</button></div>';
+    $("btnMoins").onclick=()=>{portions=Math.max(1,portions-1);dessiner();};
+    $("btnPlus").onclick=()=>{portions=Math.min(50,portions+1);dessiner();};
+    $("btnModeCuisine").onclick=()=>modeCuisine(r,portions);
+    $("btnCoursesRecette").onclick=()=>{
+      ajouterCourses((r.ingredients||[]).map(i=>ajusterQuantite(i,portions/(r.portions||4))));
+      alert("Ingrédients ajoutés à la liste de courses.");
+    };
+    $("btnFermer").onclick=()=>$("ficheDialog").close();
+    $("btnNote").onclick=async()=>{ const v=$("noteFiche").value; r.note=v===""?null:Math.min(10,Math.max(0,Number(v))); await persister(r); afficherCategories(); afficherDossiers(); afficher(); dessiner(); };
+    $("btnCommentaire").onclick=async()=>{ r.commentaire=$("commentaireFiche").value; await persister(r); afficher(); };
+    $("btnModifier").onclick=()=>{ $("ficheDialog").close(); remplirFormulaire(r); };
+    $("btnSupprimer").onclick=async()=>{ if(!confirm("Supprimer définitivement « "+r.titre+" » ?"))return;
+      if(EN_LIGNE){ await fetch(SUPABASE_URL+"/rest/v1/recettes_lynda?id=eq."+encodeURIComponent(r.id),{method:"DELETE",headers:{apikey:SUPABASE_CLE_PUBLISHABLE,Authorization:"Bearer "+SUPABASE_CLE_PUBLISHABLE}}); }
+      recettes=recettes.filter(x=>String(x.id)!==String(r.id)); sauverLocal(); $("ficheDialog").close(); afficherCategories(); afficherDossiers(); afficher(); afficherPlanning(); };
+  }
+  dessiner();
+  if(!$("ficheDialog").open) $("ficheDialog").showModal();
+}
+let verrouEcran=null;
+async function modeCuisine(r,portions){
+  let etape=0; const etapes=r.etapes||[];
+  if(!etapes.length){ alert("Cette recette n'a pas encore d'étapes."); return; }
+  try{ if("wakeLock" in navigator) verrouEcran=await navigator.wakeLock.request("screen"); }catch(e){}
+  function dessiner(){
+    $("cuisineContenu").innerHTML=
+      "<h2>👩‍🍳 "+echapper(r.titre)+"</h2>"+
+      '<p class="petit">Étape '+(etape+1)+" / "+etapes.length+" · "+portions+" portions"+
+      (verrouEcran?" · écran maintenu allumé":"")+"</p>"+
+      '<div class="etape">'+echapper(etapes[etape])+"</div>"+
+      "<details><summary><strong>Voir les ingrédients</strong></summary><ul>"+
+      (r.ingredients||[]).map(i=>"<li>"+echapper(ajusterQuantite(i,portions/(r.portions||4)))+"</li>").join("")+"</ul></details>"+
+      '<div class="rangee" style="margin-top:16px"><button id="btnEtapePrec" class="secondaire" '+(etape===0?"disabled":"")+'>← Précédente</button>'+
+      (etape<etapes.length-1?'<button id="btnEtapeSuiv">Suivante →</button>':'<button id="btnEtapeSuiv">Terminer 🎉</button>')+
+      '<button id="btnCuisineFermer" class="secondaire">Quitter</button></div>';
+    $("btnEtapePrec").onclick=()=>{etape--;dessiner();};
+    $("btnEtapeSuiv").onclick=()=>{ if(etape<etapes.length-1){etape++;dessiner();} else fermer(); };
+    $("btnCuisineFermer").onclick=fermer;
+  }
+  function fermer(){
+    if(verrouEcran){ verrouEcran.release().catch(()=>{}); verrouEcran=null; }
+    $("cuisineDialog").close();
+  }
+  dessiner();
+  if(!$("cuisineDialog").open) $("cuisineDialog").showModal();
+  try{ await document.documentElement.requestFullscreen(); }catch(e){}
+}
+
+async function persister(r){
+  if(!EN_LIGNE){ sauverLocal(); return; }
+  const corps={titre:r.titre,photo:r.photo||"",ingredients:r.ingredients||[],etapes:r.etapes||[],categories:r.categories||[],dossiers:r.dossiers||[],difficulte:r.difficulte||"",temps_preparation:r.temps_preparation||null,temps_cuisson:r.temps_cuisson||null,portions:r.portions||null,mots_cles:r.mots_cles||[],lien_video:r.lien_video||"",note:r.note,commentaire:r.commentaire||"",updated_at:new Date().toISOString()};
+  const existante=r.id&&!String(r.id).startsWith("demo")&&!String(r.id).startsWith("local");
+  const url=SUPABASE_URL+"/rest/v1/recettes_lynda"+(existante?"?id=eq."+encodeURIComponent(r.id):"");
+  const rep=await fetch(url,{method:existante?"PATCH":"POST",headers:{apikey:SUPABASE_CLE_PUBLISHABLE,Authorization:"Bearer "+SUPABASE_CLE_PUBLISHABLE,"Content-Type":"application/json",Prefer:"return=representation"},body:JSON.stringify(corps)});
+  if(!rep.ok) throw new Error("Enregistrement refusé ("+rep.status+")");
+  const lignes=await rep.json(); if(lignes[0]) Object.assign(r,lignes[0]);
+}
+
+function remplirFormulaire(r){
+  editionId=r.id||null; photoFormulaire=r.photo||"";
+  $("fTitre").value=r.titre||""; $("fIngredients").value=(r.ingredients||[]).join("\n");
+  $("fEtapes").value=(r.etapes||[]).join("\n"); $("fCategories").value=(r.categories||[]).join(", ");
+  $("fDossiers").value=(r.dossiers||[]).join(", "); $("fDifficulte").value=r.difficulte||"";
+  $("fTempsPrep").value=r.temps_preparation??""; $("fTempsCuisson").value=r.temps_cuisson??"";
+  $("fPortions").value=r.portions??"";
+  $("fMotsCles").value=(r.mots_cles||[]).join(", "); $("fLien").value=r.lien_video||"";
+  $("fNote").value=r.note??""; $("fCommentaire").value=r.commentaire||"";
+  $("fPhotoApercu").src=photoFormulaire; $("fPhotoApercu").style.display=photoFormulaire?"block":"none";
+  $("formulaire").hidden=false; $("formulaire").scrollIntoView({behavior:"smooth"});
+}
+
+function lirePhoto(file,max){
+  return new Promise((resolve,reject)=>{
+    const img=new Image(),url=URL.createObjectURL(file);
+    img.onload=()=>{ const ratio=Math.min(1,(max||1100)/Math.max(img.width,img.height));
+      const c=document.createElement("canvas"); c.width=Math.round(img.width*ratio); c.height=Math.round(img.height*ratio);
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height); URL.revokeObjectURL(url);
+      resolve(c.toDataURL("image/jpeg",0.82)); };
+    img.onerror=reject; img.src=url;
+  });
+}
+$("fPhotoFichier").addEventListener("change",async e=>{
+  if(!e.target.files[0])return;
+  photoFormulaire=await lirePhoto(e.target.files[0]);
+  $("fPhotoApercu").src=photoFormulaire; $("fPhotoApercu").style.display="block";
+});
+
+async function analyser(corps){
+  if(!EN_LIGNE){
+    await new Promise(r=>setTimeout(r,600));
+    return {titre:"Recette à compléter (analyse simulée)",photo:"",ingredients:["200 g de …","2 …"],etapes:["Première étape…","Deuxième étape…"],categories:["Plats"],dossiers:[],difficulte:"Facile",temps_preparation:15,temps_cuisson:20,portions:4,mots_cles:["à corriger"],lien_video:corps.lien||""};
+  }
+  const r=await fetch(SUPABASE_URL+"/functions/v1/"+FONCTION_ANALYSE,{method:"POST",headers:{apikey:SUPABASE_CLE_PUBLISHABLE,Authorization:"Bearer "+SUPABASE_CLE_PUBLISHABLE,"Content-Type":"application/json"},body:JSON.stringify(corps)});
+  const data=await r.json().catch(()=>({}));
+  if(!r.ok) throw new Error(data.erreur||("Analyse impossible ("+r.status+")"));
+  return data.recette||data;
+}
+
+$("btnAnalyser").onclick=async()=>{
+  const lien=$("lien").value.trim();
+  if(!lien){ message($("msgAjout"),"Colle d'abord le lien de la recette.","erreur"); return; }
+  $("btnAnalyser").disabled=true;
+  message($("msgAjout"),EN_LIGNE?"Analyse en cours…":"Maquette : analyse simulée, la vraie IA arrivera à la mise en ligne.","info");
+  try{
+    const fiche=await analyser({lien});
+    fiche.lien_video=fiche.lien_video||lien;
+    remplirFormulaire(fiche);
+    message($("msgAjout"),"Fiche remplie : corrige ce qu'il faut, puis enregistre.","ok");
+  }catch(e){
+    remplirFormulaire({titre:"",ingredients:[],etapes:[],categories:[],mots_cles:[],lien_video:lien});
+    message($("msgAjout"),e.message+" Tu peux remplir à la main ou analyser une capture d'écran, le lien vidéo est conservé.","erreur");
+  }finally{ $("btnAnalyser").disabled=false; }
+};
+
+$("btnTexte").onclick=async()=>{
+  const texte=$("texteColle").value.trim();
+  if(!texte){ message($("msgAjout"),"Colle d'abord le texte de la publication.","erreur"); return; }
+  $("btnTexte").disabled=true;
+  message($("msgAjout"),EN_LIGNE?"Analyse du texte en cours…":"Maquette : analyse simulée du texte collé.","info");
+  try{
+    const fiche=await analyser({texte,lien:$("lien").value.trim()});
+    fiche.lien_video=fiche.lien_video||$("lien").value.trim();
+    remplirFormulaire(fiche);
+    message($("msgAjout"),"Fiche remplie depuis le texte : corrige, puis enregistre.","ok");
+  }catch(e){ message($("msgAjout"),e.message,"erreur"); }
+  finally{ $("btnTexte").disabled=false; }
+};
+$("capture").addEventListener("change",async e=>{
+  if(!e.target.files.length)return;
+  message($("msgAjout"),EN_LIGNE?"Lecture des captures en cours…":"Maquette : lecture simulée des captures.","info");
+  try{
+    const photos=[];
+    for(const f of Array.from(e.target.files).slice(0,6)) photos.push(await lirePhoto(f,1600));
+    const fiche=await analyser({photos,photo:photos[0],lien:$("lien").value.trim()});
+    if(!fiche.photo) fiche.photo=photos[0];
+    fiche.lien_video=fiche.lien_video||$("lien").value.trim();
+    remplirFormulaire(fiche);
+    message($("msgAjout"),"Fiche remplie depuis les captures : corrige, puis enregistre.","ok");
+  }catch(err){ message($("msgAjout"),err.message,"erreur"); }
+});
+
+$("btnManuel").onclick=()=>remplirFormulaire({titre:"",ingredients:[],etapes:[],categories:[],mots_cles:[],lien_video:$("lien").value.trim()});
+$("btnAnnuler").onclick=()=>{ $("formulaire").hidden=true; editionId=null; };
+
+$("btnEnregistrer").onclick=async()=>{
+  const titre=$("fTitre").value.trim();
+  if(!titre){ message($("msgAjout"),"Donne un titre à la recette.","erreur"); return; }
+  const noteBrute=$("fNote").value;
+  const r={id:editionId,titre,photo:photoFormulaire,ingredients:listeDepuisTexte($("fIngredients").value),
+    etapes:listeDepuisTexte($("fEtapes").value),categories:virgules($("fCategories").value),
+    dossiers:virgules($("fDossiers").value),difficulte:$("fDifficulte").value,
+    temps_preparation:$("fTempsPrep").value===""?null:Number($("fTempsPrep").value),
+    temps_cuisson:$("fTempsCuisson").value===""?null:Number($("fTempsCuisson").value),
+    portions:$("fPortions").value===""?null:Number($("fPortions").value),
+    mots_cles:virgules($("fMotsCles").value),lien_video:$("fLien").value.trim(),
+    note:noteBrute===""?null:Math.min(10,Math.max(0,Number(noteBrute))),
+    commentaire:$("fCommentaire").value,created_at:new Date().toISOString()};
+  try{
+    if(editionId){ const i=recettes.findIndex(x=>String(x.id)===String(editionId)); r.created_at=recettes[i].created_at; recettes[i]=r; }
+    else { r.id=EN_LIGNE?null:"local-"+Date.now(); recettes.unshift(r); }
+    await persister(r); sauverLocal();
+    $("formulaire").hidden=true; editionId=null;
+    message($("msgAjout"),"Recette enregistrée : "+titre,"ok");
+    afficherCategories(); afficherDossiers(); afficher(); afficherPlanning();
+  }catch(e){ message($("msgAjout"),e.message,"erreur"); }
+};
+
+charger().catch(e=>message($("msgAjout"),e.message,"erreur"));
+</script>
+</body>
+</html>
