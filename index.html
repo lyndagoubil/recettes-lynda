@@ -454,6 +454,16 @@ $("fPhotoFichier").addEventListener("change",async e=>{
   $("fPhotoApercu").src=photoFormulaire; $("fPhotoApercu").style.display="block";
 });
 
+
+function titreDepuisLien(lien){
+  try{
+    const u=new URL(lien);
+    let slug=u.pathname.split("/").filter(Boolean).pop()||"";
+    slug=slug.replace(/\.[a-z0-9]+$/i,"").replace(/-a\d+$/i,"").replace(/[-_]+/g," ").trim();
+    if(slug.length<3) return "";
+    return slug.charAt(0).toUpperCase()+slug.slice(1);
+  }catch{ return ""; }
+}
 async function analyser(corps){
   if(!EN_LIGNE){
     await new Promise(r=>setTimeout(r,600));
@@ -476,7 +486,7 @@ $("btnAnalyser").onclick=async()=>{
     remplirFormulaire(fiche); $("lien").value="";
     message($("msgAjout"),"Fiche remplie : corrige ce qu'il faut, puis enregistre.","ok");
   }catch(e){
-    remplirFormulaire({titre:"",ingredients:[],etapes:[],categories:[],mots_cles:[],lien_video:lien});
+    remplirFormulaire({titre:titreDepuisLien(lien),ingredients:[],etapes:[],categories:[],mots_cles:[],lien_video:lien});
     message($("msgAjout"),e.message+" Tu peux remplir à la main ou analyser une capture d'écran, le lien vidéo est conservé.","erreur");
   }finally{ $("btnAnalyser").disabled=false; }
 };
