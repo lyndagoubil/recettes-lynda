@@ -27,7 +27,7 @@ button.secondaire{background:#fff;color:var(--rouge);border:1px solid var(--roug
 .carte img{width:100%;height:150px;object-fit:cover;display:block;background:linear-gradient(135deg,#f3c48b,#e8913a)}
 .carte .corps{padding:11px}.carte h3{margin:0 0 5px;font-size:17px}.petit{color:var(--doux);font-size:13px}
 .note{font-weight:800;color:var(--rouge)}dialog{border:0;border-radius:18px;max-width:720px;width:94%;padding:0;max-height:92vh;overflow:auto}
-dialog::backdrop{background:rgba(0,0,0,.45)}.fiche{padding:18px}.barreAccueil{position:sticky;top:0;z-index:5;background:#fff;padding:10px 0 12px;margin:-6px 0 10px;border-bottom:1px solid #f0e2d8}.barreAccueil button{width:100%;font-size:17px;padding:13px}.fiche img{width:100%;max-height:320px;object-fit:cover;border-radius:12px}
+dialog::backdrop{background:rgba(0,0,0,.45)}.fiche{padding:18px}.photoVideo{position:relative;cursor:pointer}.photoVideo .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}.photoVideo .play span{background:rgba(0,0,0,.55);color:#fff;width:64px;height:64px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:28px;padding-left:5px}.carte .photoVideo .play span{width:46px;height:46px;font-size:20px}.barreAccueil{position:sticky;top:0;z-index:5;background:#fff;padding:10px 0 12px;margin:-6px 0 10px;border-bottom:1px solid #f0e2d8}.barreAccueil button{width:100%;font-size:17px;padding:13px}.fiche img{width:100%;max-height:320px;object-fit:cover;border-radius:12px}
 ol,ul{padding-left:22px;line-height:1.5}
 .video{position:relative;padding-top:56.25%;margin:10px 0}.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px}
 .jours{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.jour{border:1px solid var(--bord);border-radius:12px;padding:9px}
@@ -317,14 +317,18 @@ function afficher(){
   $("compteur").textContent=liste.length+" recette"+(liste.length>1?"s":"")+" trouvée"+(liste.length>1?"s":"");
   $("resultats").innerHTML=liste.map(r=>
     '<article class="carte" data-id="'+echapper(r.id)+'">'+
-    (r.photo?'<img src="'+r.photo+'" alt="">':'<img alt="">')+
+    '<div class="photoVideo" '+(r.lien_video?'data-video="'+echapper(r.lien_video)+'" title="Lancer la vidéo"':"")+'>'+(r.photo?'<img src="'+r.photo+'" alt="">':'<img alt="">')+(r.lien_video?'<div class="play"><span>▶</span></div>':"")+'</div>'+
     '<div class="corps"><h3>'+echapper(r.titre)+'</h3>'+
     '<div class="petit">'+echapper((r.categories||[]).join(" · "))+'</div>'+
     '<div class="note">'+(r.note===null||r.note===undefined?"Pas encore notée":"★ "+r.note+" / 10")+'</div>'+
     '<div class="petit">'+echapper([r.difficulte,r.temps_preparation?"prép. "+r.temps_preparation+" min":"",r.temps_cuisson?"cuisson "+r.temps_cuisson+" min":""].filter(Boolean).join(" · "))+'</div>'+
     '<div class="petit">'+echapper((r.mots_cles||[]).join(", "))+'</div></div></article>'
   ).join("") || '<p class="petit">Aucune recette ne correspond. Essaie un autre ingrédient ou enlève le filtre de note.</p>';
-  document.querySelectorAll(".carte").forEach(c=>c.onclick=()=>ouvrirFiche(c.dataset.id));
+  document.querySelectorAll(".carte").forEach(c=>c.onclick=e=>{
+    const pv=e.target.closest(".photoVideo[data-video]");
+    if(pv){ e.stopPropagation(); window.open(pv.dataset.video,"_blank","noopener"); return; }
+    ouvrirFiche(c.dataset.id);
+  });
 }
 ["recherche","filtreNote","tri"].forEach(id=>$(id).addEventListener("input",afficher));
 
@@ -346,7 +350,7 @@ function ouvrirFiche(id){
     const facteur=portions/(r.portions||4);
     $("ficheContenu").innerHTML=
       '<div class="barreAccueil"><button id="btnAccueil">🏠 Retour à l\'accueil</button></div>'+
-      (r.photo?'<img src="'+r.photo+'" alt="">':"")+
+      (r.photo?'<div class="photoVideo" id="photoFiche" '+(r.lien_video?'title="Lancer la vidéo"':"")+'>'+'<img src="'+r.photo+'" alt="">'+(r.lien_video?'<div class="play"><span>▶</span></div>':"")+'</div>':"")+
       "<h2>"+echapper(r.titre)+"</h2>"+
       '<p class="petit">'+echapper((r.categories||[]).join(" · "))+" — "+echapper((r.mots_cles||[]).join(", "))+"</p>"+
       '<p class="petit">'+echapper([r.difficulte?"Difficulté : "+r.difficulte:"",r.temps_preparation?"Préparation : "+r.temps_preparation+" min":"",r.temps_cuisson?"Cuisson : "+r.temps_cuisson+" min":"",(r.dossiers||[]).length?"Dossiers : "+r.dossiers.join(", "):""].filter(Boolean).join(" · "))+"</p>"+
@@ -375,6 +379,11 @@ function ouvrirFiche(id){
       alert("Ingrédients ajoutés à la liste de courses.");
     };
     $("btnFermer").onclick=()=>$("ficheDialog").close();
+    const pf=$("photoFiche");
+    if(pf&&r.lien_video) pf.onclick=()=>{
+      if(yt){ const v=document.querySelector(".video"); if(v){ v.scrollIntoView({behavior:"smooth"}); const f=v.querySelector("iframe"); if(f&&!f.src.includes("autoplay")) f.src+="?autoplay=1&rel=0"; } }
+      else window.open(r.lien_video,"_blank","noopener");
+    };
     $("btnAccueil").onclick=()=>{ $("ficheDialog").close(); window.scrollTo({top:0,behavior:"smooth"}); };
     $("btnNote").onclick=async()=>{ const v=$("noteFiche").value; r.note=v===""?null:Math.min(10,Math.max(0,Number(v))); await persister(r); afficherCategories(); afficherDossiers(); afficher(); dessiner(); };
     $("btnCommentaire").onclick=async()=>{ r.commentaire=$("commentaireFiche").value; await persister(r); afficher(); };
