@@ -27,7 +27,7 @@ button.secondaire{background:#fff;color:var(--rouge);border:1px solid var(--roug
 .carte img{width:100%;height:150px;object-fit:cover;display:block;background:linear-gradient(135deg,#f3c48b,#e8913a)}
 .carte .corps{padding:11px}.carte h3{margin:0 0 5px;font-size:17px}.petit{color:var(--doux);font-size:13px}
 .note{font-weight:800;color:var(--rouge)}dialog{border:0;border-radius:18px;max-width:720px;width:94%;padding:0;max-height:92vh;overflow:auto}
-dialog::backdrop{background:rgba(0,0,0,.45)}.fiche{padding:18px}.fiche img{width:100%;max-height:320px;object-fit:cover;border-radius:12px}
+dialog::backdrop{background:rgba(0,0,0,.45)}.fiche{padding:18px}.barreAccueil{position:sticky;top:0;z-index:5;background:#fff;padding:10px 0 12px;margin:-6px 0 10px;border-bottom:1px solid #f0e2d8}.barreAccueil button{width:100%;font-size:17px;padding:13px}.fiche img{width:100%;max-height:320px;object-fit:cover;border-radius:12px}
 ol,ul{padding-left:22px;line-height:1.5}
 .video{position:relative;padding-top:56.25%;margin:10px 0}.video iframe{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:12px}
 .jours{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}.jour{border:1px solid var(--bord);border-radius:12px;padding:9px}
@@ -58,6 +58,7 @@ ol,ul{padding-left:22px;line-height:1.5}
 <div id="msgAjout" class="msg"></div>
 
 <div id="formulaire" hidden>
+<div class="barreAccueil"><button id="btnAccueilForm" type="button">🏠 Retour à l'accueil</button></div>
 <label>Titre</label><input id="fTitre">
 <label>Photo</label><input id="fPhotoFichier" type="file" accept="image/*">
 <img id="fPhotoApercu" alt="" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin-top:8px;display:none">
@@ -344,6 +345,7 @@ function ouvrirFiche(id){
   function dessiner(){
     const facteur=portions/(r.portions||4);
     $("ficheContenu").innerHTML=
+      '<div class="barreAccueil"><button id="btnAccueil">🏠 Retour à l\'accueil</button></div>'+
       (r.photo?'<img src="'+r.photo+'" alt="">':"")+
       "<h2>"+echapper(r.titre)+"</h2>"+
       '<p class="petit">'+echapper((r.categories||[]).join(" · "))+" — "+echapper((r.mots_cles||[]).join(", "))+"</p>"+
@@ -373,6 +375,7 @@ function ouvrirFiche(id){
       alert("Ingrédients ajoutés à la liste de courses.");
     };
     $("btnFermer").onclick=()=>$("ficheDialog").close();
+    $("btnAccueil").onclick=()=>{ $("ficheDialog").close(); window.scrollTo({top:0,behavior:"smooth"}); };
     $("btnNote").onclick=async()=>{ const v=$("noteFiche").value; r.note=v===""?null:Math.min(10,Math.max(0,Number(v))); await persister(r); afficherCategories(); afficherDossiers(); afficher(); dessiner(); };
     $("btnCommentaire").onclick=async()=>{ r.commentaire=$("commentaireFiche").value; await persister(r); afficher(); };
     $("btnModifier").onclick=()=>{ $("ficheDialog").close(); remplirFormulaire(r); };
@@ -470,7 +473,7 @@ $("btnAnalyser").onclick=async()=>{
   try{
     const fiche=await analyser({lien});
     fiche.lien_video=fiche.lien_video||lien;
-    remplirFormulaire(fiche);
+    remplirFormulaire(fiche); $("lien").value="";
     message($("msgAjout"),"Fiche remplie : corrige ce qu'il faut, puis enregistre.","ok");
   }catch(e){
     remplirFormulaire({titre:"",ingredients:[],etapes:[],categories:[],mots_cles:[],lien_video:lien});
@@ -486,7 +489,7 @@ $("btnTexte").onclick=async()=>{
   try{
     const fiche=await analyser({texte,lien:$("lien").value.trim()});
     fiche.lien_video=fiche.lien_video||$("lien").value.trim();
-    remplirFormulaire(fiche);
+    remplirFormulaire(fiche); $("lien").value=""; $("texteColle").value="";
     message($("msgAjout"),"Fiche remplie depuis le texte : corrige, puis enregistre.","ok");
   }catch(e){ message($("msgAjout"),e.message,"erreur"); }
   finally{ $("btnTexte").disabled=false; }
@@ -500,13 +503,14 @@ $("capture").addEventListener("change",async e=>{
     const fiche=await analyser({photos,photo:photos[0],lien:$("lien").value.trim()});
     if(!fiche.photo) fiche.photo=photos[0];
     fiche.lien_video=fiche.lien_video||$("lien").value.trim();
-    remplirFormulaire(fiche);
+    remplirFormulaire(fiche); $("lien").value=""; e.target.value="";
     message($("msgAjout"),"Fiche remplie depuis les captures : corrige, puis enregistre.","ok");
   }catch(err){ message($("msgAjout"),err.message,"erreur"); }
 });
 
 $("btnManuel").onclick=()=>remplirFormulaire({titre:"",ingredients:[],etapes:[],categories:[],mots_cles:[],lien_video:$("lien").value.trim()});
 $("btnAnnuler").onclick=()=>{ $("formulaire").hidden=true; editionId=null; };
+$("btnAccueilForm").onclick=()=>{ $("formulaire").hidden=true; editionId=null; window.scrollTo({top:0,behavior:"smooth"}); };
 
 $("btnEnregistrer").onclick=async()=>{
   const titre=$("fTitre").value.trim();
