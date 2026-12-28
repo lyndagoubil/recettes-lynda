@@ -10,7 +10,7 @@
 <style>
 :root{--rouge:#b73a2a;--orange:#e8913a;--fond:#fff8ee;--carte:#fff;--texte:#33231d;--doux:#8a6f63;--bord:#ecd9c8}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:var(--fond);color:var(--texte)}
-header{background:linear-gradient(135deg,var(--rouge),var(--orange));color:#fff;padding:18px 16px}
+header{background:linear-gradient(135deg,var(--rouge),var(--orange));color:#fff;padding:18px 16px;display:flex;align-items:center;gap:16px}header .texte{flex:1}header img.accueil{width:132px;height:132px;border-radius:50%;object-fit:cover;border:4px solid rgba(255,255,255,.85);box-shadow:0 6px 18px rgba(0,0,0,.25)}@media(max-width:560px){header img.accueil{width:96px;height:96px}}
 header h1{margin:0;font-size:26px}header p{margin:4px 0 0;opacity:.92}
 main{max-width:900px;margin:auto;padding:14px}
 section{background:var(--carte);border:1px solid var(--bord);border-radius:16px;padding:16px;margin-bottom:14px}
@@ -44,7 +44,7 @@ section.principal #btnAnalyser{font-size:19px;padding:16px 22px;border-radius:14
 </style>
 </head>
 <body>
-<header><h1>🍳 Les recettes de Lynda</h1><p>Mes recettes des réseaux, retrouvées en un clin d'œil.</p></header>
+<header><div class="texte"><h1>🍳 Les recettes de Lynda</h1><p>Mes recettes des réseaux, retrouvées en un clin d'œil.</p></div><img class="accueil" src="icone.png" alt="Lynda vous accueille"></header>
 <main>
 <div id="bandeauDemo" class="msg info"></div>
 
