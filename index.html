@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recettes Lynda</title>
+<title>Les recettes de Lynda</title>
 <link rel="apple-touch-icon" href="icone.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Recettes Lynda">
+<meta name="apple-mobile-web-app-title" content="Les recettes de Lynda">
 <style>
 :root{--rouge:#b73a2a;--orange:#e8913a;--fond:#fff8ee;--carte:#fff;--texte:#33231d;--doux:#8a6f63;--bord:#ecd9c8}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:var(--fond);color:var(--texte)}
@@ -34,17 +34,24 @@ ol,ul{padding-left:22px;line-height:1.5}
 .courses label{font-weight:400;display:flex;gap:8px;align-items:center}.courses input{width:auto}
 #cuisineDialog{width:100%;height:100%;max-width:none;max-height:none;border-radius:0}.cuisine{padding:22px;min-height:100%;display:flex;flex-direction:column}
 .etape{font-size:26px;line-height:1.45;flex:1;display:flex;align-items:center}
+section.principal{border:3px solid var(--rouge);background:linear-gradient(180deg,#fff3e2,#fff);box-shadow:0 6px 18px rgba(183,58,42,.18);padding:22px 18px}
+section.principal h2{font-size:26px;color:var(--rouge);margin-bottom:4px}
+section.principal .accroche{font-size:16px;margin:0 0 14px}
+section.principal label[for="lien"]{font-size:18px}
+section.principal #lien{font-size:18px;padding:16px;border:2px solid var(--orange);border-radius:14px}
+section.principal #btnAnalyser{font-size:19px;padding:16px 22px;border-radius:14px;width:100%}
 @media(max-width:560px){.rangee>*{flex:1 1 100%}.rangee button{flex:1 1 100%}}
 </style>
 </head>
 <body>
-<header><h1>🍳 Recettes Lynda</h1><p>Mes recettes des réseaux, retrouvées en un clin d'œil.</p></header>
+<header><h1>🍳 Les recettes de Lynda</h1><p>Mes recettes des réseaux, retrouvées en un clin d'œil.</p></header>
 <main>
 <div id="bandeauDemo" class="msg info"></div>
 
-<section>
-<h2>➕ Ajouter une recette</h2>
-<label for="lien">Colle le lien de la recette ou de la vidéo</label>
+<section class="principal">
+<h2>🔗 Ajouter une recette avec un lien</h2>
+<p class="accroche">Facebook, YouTube, Instagram, TikTok… colle le lien, l'IA remplit la fiche pour toi.</p>
+<label for="lien">Colle ici le lien de la recette ou de la vidéo</label>
 <div class="rangee">
 <input id="lien" type="url" placeholder="YouTube, Facebook, Instagram, TikTok, site de cuisine…">
 <button id="btnAnalyser">Analyser avec l'IA</button>
@@ -70,8 +77,7 @@ ol,ul{padding-left:22px;line-height:1.5}
 <div><label>Cuisson (minutes)</label><input id="fTempsCuisson" type="number" min="0"></div>
 <div><label>Portions</label><input id="fPortions" type="number" min="1" step="1"></div>
 </div>
-<label>Catégories (séparées par des virgules)</label><input id="fCategories" placeholder="Plats, Pâtes">
-<label>Mes dossiers (séparés par des virgules)</label><input id="fDossiers" placeholder="À tester, Repas de Noël">
+<label>Catégorie</label><select id="fCategories"><option>Entrée</option><option selected>Plat</option><option>Dessert</option></select>
 <label>Mots-clés (séparés par des virgules)</label><input id="fMotsCles" placeholder="rapide, familial, four">
 <label>Lien vidéo / recette d'origine</label><input id="fLien" type="url">
 <label>Ma note personnelle (0 à 10, vide si pas encore goûtée)</label>
@@ -106,9 +112,6 @@ ol,ul{padding-left:22px;line-height:1.5}
 </div>
 <label>Catégories</label>
 <div id="chipsCategories" class="chips"></div>
-<label>Mes dossiers</label>
-<div id="chipsDossiers" class="chips"></div>
-<div class="rangee" style="margin-top:8px"><input id="nouveauDossier" placeholder="Nouveau dossier, par exemple Repas de Noël"><button id="btnDossier" class="secondaire">Créer le dossier</button></div>
 <label for="ingredientsDispo">J'ai ces ingrédients (séparés par des virgules)</label>
 <div class="rangee"><input id="ingredientsDispo" placeholder="poulet, courgettes, crème"><button id="btnDispo" class="secondaire">Que puis-je cuisiner ?</button><button id="btnSurprise" class="secondaire">🎲 Recette surprise</button></div>
 <p class="petit">La surprise tient compte du filtre de note choisi ci-dessus.</p>
@@ -118,9 +121,9 @@ ol,ul{padding-left:22px;line-height:1.5}
 
 <section>
 <h2>🛒 Liste de courses</h2>
-<p class="petit">Ajoute les ingrédients depuis une fiche recette ou depuis le planning. Coche au fur et à mesure.</p>
+<p class="petit">Ajoute les ingrédients depuis une fiche recette ou depuis le planning. Les quantités des mêmes ingrédients s'additionnent. Retire avec ✕ ce que tu as déjà chez toi, ou coche les lignes puis « Retirer les lignes cochées ». Le partage n'envoie que les lignes non cochées.</p>
 <div id="listeCourses" class="courses"></div>
-<div class="rangee" style="margin-top:10px"><button id="btnCopierCourses" class="secondaire">Copier / partager la liste</button><button id="btnViderCourses" class="secondaire">Vider la liste</button></div>
+<div class="rangee" style="margin-top:10px"><button id="btnCopierCourses" class="secondaire">Copier / partager la liste</button><button id="btnRetirerCochees" class="secondaire">Retirer les lignes cochées</button><button id="btnViderCourses" class="secondaire">Vider la liste</button></div>
 <div id="msgCourses" class="msg"></div>
 </section>
 
@@ -143,7 +146,7 @@ const SUPABASE_CLE_PUBLISHABLE = "sb_publishable_IqsRBdeYBpmyYK6b4ecO-g_E_KL55Z5
 const FONCTION_ANALYSE = "analyser-recette";
 const EN_LIGNE = Boolean(SUPABASE_URL && SUPABASE_CLE_PUBLISHABLE);
 
-const CATEGORIES_BASE = ["Entrées","Plats","Desserts","Apéro","Soupes","Pâtes","Viandes","Poissons","Végétarien","Pâtisserie"];
+const CATEGORIES_BASE = ["Entrée","Plat","Dessert"];
 const $ = id => document.getElementById(id);
 let recettes = [];
 let categorieActive = "";
@@ -166,6 +169,8 @@ function message(el, texte, type){ el.textContent=texte; el.className="msg "+(ty
 function normaliser(s){ return (s||"").toString().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,""); }
 function listeDepuisTexte(t){ return t.split("\n").map(x=>x.trim()).filter(Boolean); }
 function virgules(t){ return t.split(",").map(x=>x.trim()).filter(Boolean); }
+function categorieUnique(cats){ const t=normaliser((cats||[]).join(" ")); if(/dessert|patisserie|gateau|chocolat|sucr/.test(t)) return "Dessert"; if(/entree|apero|soupe|salade/.test(t)) return "Entrée"; return "Plat"; }
+function normaliserRecette(r){ r.categories=[categorieUnique(r.categories)]; r.dossiers=[]; return r; }
 function echapper(s){ const d=document.createElement("div"); d.textContent=s||""; return d.innerHTML; }
 
 async function charger(){
@@ -179,8 +184,9 @@ async function charger(){
     $("bandeauDemo").textContent="Maquette de démonstration : recettes d'exemple, enregistrées seulement dans ce navigateur, analyse IA simulée. La vraie version, en ligne, gardera les recettes de Lynda sur son téléphone et son iPad.";
     $("bandeauDemo").className="msg info";
   }
+  recettes=recettes.map(normaliserRecette);
   await chargerPlanning();
-  afficherCategories(); afficherDossiers(); afficher(); afficherPlanning(); afficherCourses();
+  afficherCategories(); afficher(); afficherPlanning(); afficherCourses();
 }
 async function chargerPlanning(){
   if(!EN_LIGNE) return;
@@ -210,7 +216,7 @@ function afficherCategories(){
   toutes.textContent="Toutes ("+recettes.length+")";
   toutes.onclick=()=>{categorieActive="";afficherCategories();afficher();};
   $("chipsCategories").appendChild(toutes);
-  Object.keys(compteurs).sort((a,b)=>a.localeCompare(b,"fr")).forEach(c=>{
+  CATEGORIES_BASE.forEach(c=>{
     const b=document.createElement("button"); b.className="chip"+(categorieActive===c?" actif":"");
     b.textContent=c+" ("+compteurs[c]+")";
     b.onclick=()=>{categorieActive=(categorieActive===c?"":c);afficherCategories();afficher();};
@@ -218,26 +224,6 @@ function afficherCategories(){
   });
 }
 
-function afficherDossiers(){
-  const compteurs={}; dossiersConnus.forEach(d=>compteurs[d]=0);
-  recettes.forEach(r=>(r.dossiers||[]).forEach(d=>compteurs[d]=(compteurs[d]||0)+1));
-  dossiersConnus=Object.keys(compteurs);
-  localStorage.setItem("recettes-lynda-dossiers",JSON.stringify(dossiersConnus));
-  $("chipsDossiers").innerHTML="";
-  const tous=document.createElement("button"); tous.className="chip"+(!dossierActive?" actif":""); tous.textContent="Tous les dossiers";
-  tous.onclick=()=>{dossierActive="";afficherDossiers();afficher();}; $("chipsDossiers").appendChild(tous);
-  dossiersConnus.sort((a,b)=>a.localeCompare(b,"fr")).forEach(d=>{
-    const b=document.createElement("button"); b.className="chip"+(dossierActive===d?" actif":"");
-    b.textContent="📁 "+d+" ("+compteurs[d]+")";
-    b.onclick=()=>{dossierActive=dossierActive===d?"":d;afficherDossiers();afficher();};
-    $("chipsDossiers").appendChild(b);
-  });
-}
-$("btnDossier").onclick=()=>{
-  const d=$("nouveauDossier").value.trim(); if(!d)return;
-  if(!dossiersConnus.includes(d)) dossiersConnus.push(d);
-  $("nouveauDossier").value=""; dossierActive=d; afficherDossiers(); afficher();
-};
 function afficherPlanning(){
   $("planning").innerHTML=JOURS.map(jour=>
     '<div class="jour"><label>'+jour+'</label><select data-jour="'+jour+'"><option value="">— Rien —</option>'+
@@ -248,26 +234,56 @@ function afficherPlanning(){
     await sauverPlanning(sel.dataset.jour);
   });
 }
+function analyserIngredient(texte){
+  const t=texte.trim().replace(/\s+/g," ");
+  const m=t.match(/^(\d+(?:[.,]\d+)?)\s*(kg|g|mg|l|cl|ml|c\.\s*à\s*s\.|c\.\s*à\s*c\.|cuillères?\s+à\s+soupe|cuillères?\s+à\s+café)?\s*(?:de\s+|d')?(.+)$/i);
+  if(!m) return {qte:null,unite:"",nom:t};
+  let qte=parseFloat(m[1].replace(",",".")), unite=(m[2]||"").toLowerCase().replace(/\s+/g," ");
+  if(unite==="kg"){qte*=1000;unite="g";} if(unite==="l"){qte*=100;unite="cl";}
+  if(unite.startsWith("cuillère")&&unite.includes("soupe")) unite="c. à s.";
+  if(unite.startsWith("cuillère")&&unite.includes("café")) unite="c. à c.";
+  return {qte,unite,nom:m[3].trim()};
+}
+function cleIngredient(nom){ return normaliser(nom).replace(/s\b/g,"").replace(/\s+/g," ").trim(); }
+function formaterIngredient(qte,unite,nom){
+  let q=qte,u=unite;
+  if(u==="g"&&q>=1000){q=q/1000;u="kg";}
+  if(u==="cl"&&q>=100){q=q/100;u="l";}
+  const qs=(Math.round(q*100)/100).toString().replace(".",",");
+  return qs+(u?" "+u:"")+" "+nom;
+}
 function ajouterCourses(listeIngredients){
   listeIngredients.forEach(i=>{
-    const cle=normaliser(i);
-    if(!courses.some(c=>normaliser(c.texte)===cle)) courses.push({texte:i,coche:false});
+    const a=analyserIngredient(i);
+    const existant=courses.find(c=>{ const b=analyserIngredient(c.texte); return b.unite===a.unite&&cleIngredient(b.nom)===cleIngredient(a.nom); });
+    if(existant&&a.qte!==null){
+      const b=analyserIngredient(existant.texte);
+      existant.texte=formaterIngredient(b.qte+a.qte,a.unite,b.nom);
+      existant.coche=false;
+    }else if(!existant){
+      courses.push({texte:i,coche:false});
+    }
   });
   localStorage.setItem("recettes-lynda-courses",JSON.stringify(courses));
   afficherCourses();
 }
 function afficherCourses(){
   $("listeCourses").innerHTML=courses.length?courses.map((c,i)=>
-    '<label><input type="checkbox" data-i="'+i+'"'+(c.coche?" checked":"")+'> <span style="'+(c.coche?"text-decoration:line-through":"")+'">'+echapper(c.texte)+'</span></label>').join("")
+    '<div style="display:flex;align-items:center;gap:8px"><label style="flex:1"><input type="checkbox" data-i="'+i+'"'+(c.coche?" checked":"")+'> <span style="'+(c.coche?"text-decoration:line-through":"")+'">'+echapper(c.texte)+'</span></label><button type="button" class="secondaire" data-suppr="'+i+'" title="Retirer de la liste" style="padding:6px 10px">✕</button></div>').join("")
     :'<p class="petit">La liste est vide.</p>';
   document.querySelectorAll("#listeCourses input").forEach(cb=>cb.onchange=()=>{
     courses[Number(cb.dataset.i)].coche=cb.checked;
     localStorage.setItem("recettes-lynda-courses",JSON.stringify(courses)); afficherCourses();
   });
+  document.querySelectorAll("#listeCourses [data-suppr]").forEach(b=>b.onclick=()=>{
+    courses.splice(Number(b.dataset.suppr),1);
+    localStorage.setItem("recettes-lynda-courses",JSON.stringify(courses)); afficherCourses();
+  });
 }
+$("btnRetirerCochees").onclick=()=>{courses=courses.filter(c=>!c.coche);localStorage.setItem("recettes-lynda-courses",JSON.stringify(courses));afficherCourses();};
 $("btnViderCourses").onclick=()=>{courses=[];localStorage.setItem("recettes-lynda-courses","[]");afficherCourses();};
 $("btnCopierCourses").onclick=async()=>{
-  const texte="Liste de courses\n"+courses.map(c=>(c.coche?"☑ ":"☐ ")+c.texte).join("\n");
+  const aAcheter=courses.filter(c=>!c.coche); const texte="Liste de courses\n"+aAcheter.map(c=>"☐ "+c.texte).join("\n");
   try{
     if(navigator.share) await navigator.share({title:"Liste de courses",text:texte});
     else { await navigator.clipboard.writeText(texte); message($("msgCourses"),"Liste copiée, tu peux la coller où tu veux.","ok"); }
@@ -299,7 +315,6 @@ function afficher(){
   const filtre=$("filtreNote").value, tri=$("tri").value;
   let liste=recettes.filter(r=>{
     if(categorieActive && !(r.categories||[]).includes(categorieActive)) return false;
-    if(dossierActive && !(r.dossiers||[]).includes(dossierActive)) return false;
     if(ingredientsFiltre.length){
       const ing=normaliser((r.ingredients||[]).join(" "));
       if(!ingredientsFiltre.every(mot=>ing.includes(mot))) return false;
@@ -353,7 +368,7 @@ function ouvrirFiche(id){
       (r.photo?'<div class="photoVideo" id="photoFiche" '+(r.lien_video?'title="Lancer la vidéo"':"")+'>'+'<img src="'+r.photo+'" alt="">'+(r.lien_video?'<div class="play"><span>▶</span></div>':"")+'</div>':"")+
       "<h2>"+echapper(r.titre)+"</h2>"+
       '<p class="petit">'+echapper((r.categories||[]).join(" · "))+" — "+echapper((r.mots_cles||[]).join(", "))+"</p>"+
-      '<p class="petit">'+echapper([r.difficulte?"Difficulté : "+r.difficulte:"",r.temps_preparation?"Préparation : "+r.temps_preparation+" min":"",r.temps_cuisson?"Cuisson : "+r.temps_cuisson+" min":"",(r.dossiers||[]).length?"Dossiers : "+r.dossiers.join(", "):""].filter(Boolean).join(" · "))+"</p>"+
+      '<p class="petit">'+echapper([r.difficulte?"Difficulté : "+r.difficulte:"",r.temps_preparation?"Préparation : "+r.temps_preparation+" min":"",r.temps_cuisson?"Cuisson : "+r.temps_cuisson+" min":""].filter(Boolean).join(" · "))+"</p>"+
       (yt?'<div class="video"><iframe src="https://www.youtube-nocookie.com/embed/'+yt+'" allowfullscreen title="Vidéo de la recette"></iframe></div>':"")+
       (r.lien_video?'<p class="petit">Source : <a href="'+echapper(r.lien_video)+'" target="_blank" rel="noopener">'+echapper(r.lien_video)+'</a></p>'+
         (yt?"":'<p><a href="'+echapper(r.lien_video)+'" target="_blank" rel="noopener"><button>Ouvrir la vidéo d\'origine</button></a></p>'):"")+
@@ -385,12 +400,12 @@ function ouvrirFiche(id){
       else window.open(r.lien_video,"_blank","noopener");
     };
     $("btnAccueil").onclick=()=>{ $("ficheDialog").close(); window.scrollTo({top:0,behavior:"smooth"}); };
-    $("btnNote").onclick=async()=>{ const v=$("noteFiche").value; r.note=v===""?null:Math.min(10,Math.max(0,Number(v))); await persister(r); afficherCategories(); afficherDossiers(); afficher(); dessiner(); };
+    $("btnNote").onclick=async()=>{ const v=$("noteFiche").value; r.note=v===""?null:Math.min(10,Math.max(0,Number(v))); await persister(r); afficherCategories(); afficher(); dessiner(); };
     $("btnCommentaire").onclick=async()=>{ r.commentaire=$("commentaireFiche").value; await persister(r); afficher(); };
     $("btnModifier").onclick=()=>{ $("ficheDialog").close(); remplirFormulaire(r); };
     $("btnSupprimer").onclick=async()=>{ if(!confirm("Supprimer définitivement « "+r.titre+" » ?"))return;
       if(EN_LIGNE){ await fetch(SUPABASE_URL+"/rest/v1/recettes_lynda?id=eq."+encodeURIComponent(r.id),{method:"DELETE",headers:{apikey:SUPABASE_CLE_PUBLISHABLE,Authorization:"Bearer "+SUPABASE_CLE_PUBLISHABLE}}); }
-      recettes=recettes.filter(x=>String(x.id)!==String(r.id)); sauverLocal(); $("ficheDialog").close(); afficherCategories(); afficherDossiers(); afficher(); afficherPlanning(); };
+      recettes=recettes.filter(x=>String(x.id)!==String(r.id)); sauverLocal(); $("ficheDialog").close(); afficherCategories(); afficher(); afficherPlanning(); };
   }
   dessiner();
   if(!$("ficheDialog").open) $("ficheDialog").showModal();
@@ -437,8 +452,8 @@ async function persister(r){
 function remplirFormulaire(r){
   editionId=r.id||null; photoFormulaire=r.photo||"";
   $("fTitre").value=r.titre||""; $("fIngredients").value=(r.ingredients||[]).join("\n");
-  $("fEtapes").value=(r.etapes||[]).join("\n"); $("fCategories").value=(r.categories||[]).join(", ");
-  $("fDossiers").value=(r.dossiers||[]).join(", "); $("fDifficulte").value=r.difficulte||"";
+  $("fEtapes").value=(r.etapes||[]).join("\n"); $("fCategories").value=categorieUnique(r.categories);
+  $("fDifficulte").value=r.difficulte||"";
   $("fTempsPrep").value=r.temps_preparation??""; $("fTempsCuisson").value=r.temps_cuisson??"";
   $("fPortions").value=r.portions??"";
   $("fMotsCles").value=(r.mots_cles||[]).join(", "); $("fLien").value=r.lien_video||"";
@@ -536,8 +551,8 @@ $("btnEnregistrer").onclick=async()=>{
   if(!titre){ message($("msgAjout"),"Donne un titre à la recette.","erreur"); return; }
   const noteBrute=$("fNote").value;
   const r={id:editionId,titre,photo:photoFormulaire,ingredients:listeDepuisTexte($("fIngredients").value),
-    etapes:listeDepuisTexte($("fEtapes").value),categories:virgules($("fCategories").value),
-    dossiers:virgules($("fDossiers").value),difficulte:$("fDifficulte").value,
+    etapes:listeDepuisTexte($("fEtapes").value),categories:[$("fCategories").value],
+    dossiers:[],difficulte:$("fDifficulte").value,
     temps_preparation:$("fTempsPrep").value===""?null:Number($("fTempsPrep").value),
     temps_cuisson:$("fTempsCuisson").value===""?null:Number($("fTempsCuisson").value),
     portions:$("fPortions").value===""?null:Number($("fPortions").value),
@@ -550,7 +565,7 @@ $("btnEnregistrer").onclick=async()=>{
     await persister(r); sauverLocal();
     $("formulaire").hidden=true; editionId=null;
     message($("msgAjout"),"Recette enregistrée : "+titre,"ok");
-    afficherCategories(); afficherDossiers(); afficher(); afficherPlanning();
+    afficherCategories(); afficher(); afficherPlanning();
   }catch(e){ message($("msgAjout"),e.message,"erreur"); }
 };
 
