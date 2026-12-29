@@ -191,6 +191,28 @@ const SUPABASE_URL = "https://tkccoovwyprzxmzfmkwm.supabase.co";            // h
 const SUPABASE_CLE_PUBLISHABLE = "sb_publishable_IqsRBdeYBpmyYK6b4ecO-g_E_KL55Z5"; // sb_publishable_...
 const FONCTION_ANALYSE = "analyser-recette";
 const EN_LIGNE = Boolean(SUPABASE_URL && SUPABASE_CLE_PUBLISHABLE);
+// === Partage de fiche vers l'application de David ===
+const PARTAGE_NOM = "David";
+const PARTAGE_URL = "https://ectxtdsckslkwcnyahzx.supabase.co";
+const PARTAGE_CLE = "sb_publishable_NHcqmclJq1VkjnAVeZilag_eLkzkzQm";
+const PARTAGE_TABLE = "recettes_david";
+async function envoyerRecette(r){
+  if(!confirm("Envoyer « "+r.titre+" » dans l'application de "+PARTAGE_NOM+" ?")) return;
+  const entetes={apikey:PARTAGE_CLE,Authorization:"Bearer "+PARTAGE_CLE};
+  try{
+    const rep=await fetch(PARTAGE_URL+"/rest/v1/"+PARTAGE_TABLE+"?select=id,titre,lien_video",{headers:entetes});
+    if(rep.ok){
+      const existantes=await rep.json();
+      const deja=existantes.some(x=>(r.lien_video&&x.lien_video===r.lien_video)||normaliser(x.titre)===normaliser(r.titre));
+      if(deja){ alert(PARTAGE_NOM+" a déjà cette recette dans son application."); return; }
+    }
+    const corps={titre:r.titre,photo:r.photo||"",ingredients:r.ingredients||[],etapes:r.etapes||[],categories:r.categories||[],dossiers:[],difficulte:r.difficulte||"",temps_preparation:r.temps_preparation||null,temps_cuisson:r.temps_cuisson||null,portions:r.portions||null,mots_cles:[...(r.mots_cles||[]),"envoyée par Lynda"],lien_video:r.lien_video||"",note:null,commentaire:"Recette envoyée par Lynda."};
+    const envoi=await fetch(PARTAGE_URL+"/rest/v1/"+PARTAGE_TABLE,{method:"POST",headers:{...entetes,"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify(corps)});
+    if(!envoi.ok) throw new Error("Envoi refusé ("+envoi.status+")");
+    alert("C'est envoyé ! La recette est maintenant dans l'application de "+PARTAGE_NOM+".");
+  }catch(e){ alert("L'envoi n'a pas marché : "+e.message); }
+}
+
 
 const CATEGORIES_BASE = ["Entrée","Plat","Dessert"];
 const $ = id => document.getElementById(id);
@@ -424,6 +446,7 @@ function ouvrirFiche(id){
       '<p class="petit">Les grammages numériques sont recalculés automatiquement, vérifie les arrondis.</p>'+
       "<ul>"+(r.ingredients||[]).map(i=>"<li>"+echapper(ajusterQuantite(i,facteur))+"</li>").join("")+"</ul>"+
       '<div class="rangee"><button id="btnModeCuisine">👩‍🍳 Mode cuisine</button><button id="btnCoursesRecette" class="secondaire">🛒 Ajouter aux courses</button></div>'+
+      '<div class="rangee" style="margin-top:10px"><button id="btnPartager">📤 Envoyer la fiche à David</button></div>'+
       "<h3>Déroulé</h3><ol>"+(r.etapes||[]).map(e=>"<li>"+echapper(e)+"</li>").join("")+"</ol>"+
       "<h3>Ma note personnelle</h3>"+
       '<div class="rangee"><input id="noteFiche" type="number" min="0" max="10" step="0.5" value="'+(r.note??"")+'" placeholder="0 à 10"><button id="btnNote">Enregistrer la note</button></div>'+
@@ -436,6 +459,7 @@ function ouvrirFiche(id){
     $("btnMoins").onclick=()=>{portions=Math.max(1,portions-1);dessiner();};
     $("btnPlus").onclick=()=>{portions=Math.min(50,portions+1);dessiner();};
     $("btnModeCuisine").onclick=()=>modeCuisine(r,portions);
+    $("btnPartager").onclick=()=>envoyerRecette(r);
     $("btnCoursesRecette").onclick=()=>{
       ajouterCourses((r.ingredients||[]).map(i=>ajusterQuantite(i,portions/(r.portions||4))));
       alert("Ingrédients ajoutés à la liste de courses.");
