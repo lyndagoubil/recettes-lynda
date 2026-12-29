@@ -10,7 +10,7 @@
 <style>
 :root{--rouge:#b73a2a;--orange:#e8913a;--fond:#fff8ee;--carte:#fff;--texte:#33231d;--doux:#8a6f63;--bord:#ecd9c8}
 *{box-sizing:border-box}body{margin:0;font-family:-apple-system,system-ui,sans-serif;background:var(--fond);color:var(--texte)}
-header{background:linear-gradient(135deg,var(--rouge),var(--orange));color:#fff;padding:18px 16px;display:flex;align-items:center;gap:16px}header .texte{flex:1}header img.accueil{width:132px;height:132px;border-radius:50%;object-fit:cover;border:4px solid rgba(255,255,255,.85);box-shadow:0 6px 18px rgba(0,0,0,.25)}@media(max-width:560px){header img.accueil{width:96px;height:96px}}
+header{position:relative;color:#fff;padding:0;overflow:hidden}header img.bandeau{width:100%;height:220px;object-fit:cover;object-position:center 30%;display:block}header .texte{position:absolute;left:0;right:0;bottom:0;padding:28px 16px 14px;background:linear-gradient(transparent,rgba(60,20,10,.78))}header h1{text-shadow:0 2px 8px rgba(0,0,0,.6)}@media(max-width:560px){header img.bandeau{height:170px}}
 header h1{margin:0;font-size:26px}header p{margin:4px 0 0;opacity:.92}
 main{max-width:900px;margin:auto;padding:14px}
 section{background:var(--carte);border:1px solid var(--bord);border-radius:16px;padding:16px;margin-bottom:14px}
@@ -44,7 +44,7 @@ section.principal #btnAnalyser{font-size:19px;padding:16px 22px;border-radius:14
 </style>
 </head>
 <body>
-<header><div class="texte"><h1>🍳 Les recettes de Lynda</h1><p>Mes recettes des réseaux, retrouvées en un clin d'œil.</p></div><img class="accueil" src="icone.png" alt="Lynda vous accueille"></header>
+<header><img class="bandeau" src="bandeau.jpg" alt="Lynda cuisine pour Olivier"><div class="texte"><h1>🍳 Les recettes de Lynda</h1><p>Mes recettes des réseaux, retrouvées en un clin d'œil.</p></div></header>
 <main>
 <div id="bandeauDemo" class="msg info"></div>
 
@@ -90,6 +90,52 @@ section.principal #btnAnalyser{font-size:19px;padding:16px 22px;border-radius:14
 </div>
 <button id="btnManuel" class="secondaire" style="margin-top:10px">Remplir à la main, sans lien</button>
 </section>
+
+<section>
+<h2>🧭 Découvrir</h2>
+<p>Les dernières vidéos des créateurs que tu suis sur Instagram, quand ils ont aussi une chaîne YouTube. Touche « Analyser » pour remplir la fiche sans copier-coller.</p>
+<div class="rangee">
+<button class="secondaire filtreDecouvrir" data-famille="">Tout</button>
+<button id="btnDecouvrir">Actualiser</button>
+</div>
+<div id="msgDecouvrir" class="msg"></div>
+<button id="btnReafficher" class="secondaire" style="display:none;margin-top:8px">Réafficher les recettes masquées</button>
+<div id="listeDecouvrir" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px"></div>
+</section>
+
+<section>
+<h2>📷 Mes comptes Instagram</h2>
+<p>Touche un compte pour ouvrir son profil Instagram, choisis un reel, copie son lien, puis colle-le en haut dans « Ajouter une recette avec un lien » et touche « Lynda analyse ».</p>
+<div class="rangee">
+<a href="https://www.instagram.com/papa.onmangequoi/" target="_blank" rel="noopener"><button class="secondaire" type="button">@papa.onmangequoi</button></a>
+<a href="https://www.instagram.com/chester_foodies/" target="_blank" rel="noopener"><button class="secondaire" type="button">@chester_foodies</button></a>
+<a href="https://www.instagram.com/_chef_juju_/" target="_blank" rel="noopener"><button class="secondaire" type="button">@_chef_juju_</button></a>
+<a href="https://www.instagram.com/chef_theo_lignani/" target="_blank" rel="noopener"><button class="secondaire" type="button">@chef_theo_lignani</button></a>
+<a href="https://www.instagram.com/miamzozo/" target="_blank" rel="noopener"><button class="secondaire" type="button">@miamzozo</button></a>
+<a href="https://www.instagram.com/famillehealthy/" target="_blank" rel="noopener"><button class="secondaire" type="button">@famillehealthy</button></a>
+<a href="https://www.instagram.com/belqisvl/" target="_blank" rel="noopener"><button class="secondaire" type="button">@belqisvl</button></a>
+<a href="https://www.instagram.com/louloukitchen_/" target="_blank" rel="noopener"><button class="secondaire" type="button">@louloukitchen_</button></a>
+<a href="https://www.instagram.com/chimaajram/" target="_blank" rel="noopener"><button class="secondaire" type="button">@chimaajram</button></a>
+<a href="https://www.instagram.com/idees_culinaires_chris_andco/" target="_blank" rel="noopener"><button class="secondaire" type="button">@idees_culinaires_chris_andco</button></a>
+<a href="https://www.instagram.com/cheztiffany_/" target="_blank" rel="noopener"><button class="secondaire" type="button">@cheztiffany_</button></a>
+<a href="https://www.instagram.com/lesgourmandisesdeloubna/" target="_blank" rel="noopener"><button class="secondaire" type="button">@lesgourmandisesdeloubna</button></a>
+<a href="https://www.instagram.com/martin.cuisto/" target="_blank" rel="noopener"><button class="secondaire" type="button">@martin.cuisto</button></a>
+<a href="https://www.instagram.com/not_so_superflu/" target="_blank" rel="noopener"><button class="secondaire" type="button">@not_so_superflu</button></a>
+<a href="https://www.instagram.com/nonofoodies_/" target="_blank" rel="noopener"><button class="secondaire" type="button">@nonofoodies_</button></a>
+<a href="https://www.instagram.com/lagrande_bouffe/" target="_blank" rel="noopener"><button class="secondaire" type="button">@lagrande_bouffe</button></a>
+<a href="https://www.instagram.com/mariemenu_/" target="_blank" rel="noopener"><button class="secondaire" type="button">@mariemenu_</button></a>
+<a href="https://www.instagram.com/amourdediet/" target="_blank" rel="noopener"><button class="secondaire" type="button">@amourdediet</button></a>
+<a href="https://www.instagram.com/maureen_valade/" target="_blank" rel="noopener"><button class="secondaire" type="button">@maureen_valade</button></a>
+<a href="https://www.instagram.com/nicook_off/" target="_blank" rel="noopener"><button class="secondaire" type="button">@nicook_off</button></a>
+<a href="https://www.instagram.com/cuisinonsencouleurs/" target="_blank" rel="noopener"><button class="secondaire" type="button">@cuisinonsencouleurs</button></a>
+<a href="https://www.instagram.com/totocuistot_/" target="_blank" rel="noopener"><button class="secondaire" type="button">@totocuistot_</button></a>
+<a href="https://www.instagram.com/phokimchi/" target="_blank" rel="noopener"><button class="secondaire" type="button">@phokimchi</button></a>
+<a href="https://www.instagram.com/tomtom_et_nela/" target="_blank" rel="noopener"><button class="secondaire" type="button">@tomtom_et_nela</button></a>
+<a href="https://www.instagram.com/slideforfood/" target="_blank" rel="noopener"><button class="secondaire" type="button">@slideforfood</button></a>
+<a href="https://www.instagram.com/charlie.ma.vie/" target="_blank" rel="noopener"><button class="secondaire" type="button">@charlie.ma.vie</button></a>
+</div>
+</section>
+
 
 <section>
 <h2>🔎 Rechercher</h2>
@@ -185,8 +231,9 @@ async function charger(){
     $("bandeauDemo").className="msg info";
   }
   recettes=recettes.map(normaliserRecette);
+  afficherCategories(); afficher(); afficherDecouvrir();
   await chargerPlanning();
-  afficherCategories(); afficher(); afficherPlanning(); afficherCourses();
+  afficherPlanning(); afficherCourses();
 }
 async function chargerPlanning(){
   if(!EN_LIGNE) return;
@@ -499,6 +546,68 @@ async function analyser(corps){
   return data.recette||data;
 }
 
+
+let videosDecouvrir=[], familleDecouvrir="";
+let masqueesDecouvrir=[];
+try{ masqueesDecouvrir=JSON.parse(localStorage.getItem("decouvrir-masquees")||"[]"); }catch(e){ masqueesDecouvrir=[]; }
+function afficherDecouvrir(){
+  const idVideo=u=>{ const m=String(u||"").match(/(?:v=|youtu\.be\/|shorts\/)([A-Za-z0-9_-]{6,})/); return m?m[1]:String(u||""); };
+  const dejaEnregistrees=new Set(recettes.map(r=>idVideo(r.lien_video)).filter(Boolean));
+  const liste=videosDecouvrir.filter(v=>(!familleDecouvrir||v.famille===familleDecouvrir)&&!masqueesDecouvrir.includes(v.lien)&&!dejaEnregistrees.has(idVideo(v.lien)));
+  if(videosDecouvrir.length) message($("msgDecouvrir"),liste.length+" vidéos récentes.","ok");
+  const btnR=$("btnReafficher");
+  btnR.style.display="none";
+  btnR.textContent="Réafficher les recettes masquées ("+masqueesDecouvrir.length+")";
+  $("listeDecouvrir").innerHTML=liste.map(v=>
+    '<div style="border:1px solid var(--bord);border-radius:14px;overflow:hidden;background:#fff">'+
+    '<img src="'+echapper(v.photo)+'" alt="" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block">'+
+    '<div style="padding:10px"><strong>'+echapper(v.titre)+'</strong><br><small>'+echapper(v.chaine)+' · '+echapper(v.famille)+(v.publie?' · '+new Date(v.publie).toLocaleDateString("fr-FR"):"")+'</small>'+
+    '<div class="rangee" style="margin-top:8px"><button data-analyser="'+echapper(v.lien)+'">Analyser</button>'+
+    '<a href="'+echapper(v.lien)+'" target="_blank" rel="noopener"><button class="secondaire" type="button">Voir la vidéo</button></a>'+
+    '<button class="secondaire" data-masquer="'+echapper(v.lien)+'">✕ Masquer</button></div></div></div>'
+  ).join("")||"<p>Aucune vidéo pour le moment.</p>";
+  document.querySelectorAll("[data-masquer]").forEach(b=>b.onclick=()=>{
+    masqueesDecouvrir.push(b.dataset.masquer);
+    try{ localStorage.setItem("decouvrir-masquees",JSON.stringify(masqueesDecouvrir)); }catch(e){}
+    if(EN_LIGNE) fetch(SUPABASE_URL+"/rest/v1/masquees_lynda",{method:"POST",headers:{apikey:SUPABASE_CLE_PUBLISHABLE,Authorization:"Bearer "+SUPABASE_CLE_PUBLISHABLE,"Content-Type":"application/json",Prefer:"resolution=ignore-duplicates"},body:JSON.stringify({lien:b.dataset.masquer})}).catch(()=>{});
+    afficherDecouvrir();
+  });
+  document.querySelectorAll("[data-analyser]").forEach(b=>b.onclick=()=>{
+    $("lien").value=b.dataset.analyser;
+    window.scrollTo({top:0,behavior:"smooth"});
+    $("btnAnalyser").click();
+  });
+}
+async function chargerMasquees(){
+  if(!EN_LIGNE) return;
+  try{
+    const r=await fetch(SUPABASE_URL+"/rest/v1/masquees_lynda?select=lien",{headers:{apikey:SUPABASE_CLE_PUBLISHABLE,Authorization:"Bearer "+SUPABASE_CLE_PUBLISHABLE}});
+    if(r.ok){ const lignes=await r.json(); const enBase=lignes.map(x=>x.lien);
+      const locales=masqueesDecouvrir.filter(l=>!enBase.includes(l));
+      masqueesDecouvrir=[...new Set([...enBase,...masqueesDecouvrir])];
+      try{ localStorage.setItem("decouvrir-masquees",JSON.stringify(masqueesDecouvrir)); }catch(e){}
+      for(const lien of locales){ fetch(SUPABASE_URL+"/rest/v1/masquees_lynda",{method:"POST",headers:{apikey:SUPABASE_CLE_PUBLISHABLE,Authorization:"Bearer "+SUPABASE_CLE_PUBLISHABLE,"Content-Type":"application/json",Prefer:"resolution=ignore-duplicates"},body:JSON.stringify({lien})}).catch(()=>{}); }
+      afficherDecouvrir(); }
+  }catch(e){ /* table pas encore créée, on garde la liste locale */ }
+}
+async function chargerDecouvrir(){
+  if(!EN_LIGNE){ message($("msgDecouvrir"),"Découvrir arrivera à la mise en ligne.","info"); return; }
+  chargerMasquees();
+  message($("msgDecouvrir"),"Chargement des dernières vidéos…","info");
+  try{
+    const r=await fetch(SUPABASE_URL+"/functions/v1/"+FONCTION_ANALYSE,{method:"POST",headers:{apikey:SUPABASE_CLE_PUBLISHABLE,Authorization:"Bearer "+SUPABASE_CLE_PUBLISHABLE,"Content-Type":"application/json"},body:JSON.stringify({action:"decouvrir"})});
+    const d=await r.json();
+    if(!r.ok||d.erreur) throw new Error(d.erreur||"Découvrir indisponible pour le moment.");
+    videosDecouvrir=d.videos||[];
+    message($("msgDecouvrir"),videosDecouvrir.length+" vidéos récentes.","ok");
+    afficherDecouvrir();
+  }catch(e){ message($("msgDecouvrir"),e.message,"erreur"); }
+}
+$("btnDecouvrir").onclick=chargerDecouvrir;
+$("btnReafficher").onclick=()=>{ masqueesDecouvrir=[]; try{ localStorage.removeItem("decouvrir-masquees"); }catch(e){} if(EN_LIGNE) fetch(SUPABASE_URL+"/rest/v1/masquees_lynda?lien=neq.",{method:"DELETE",headers:{apikey:SUPABASE_CLE_PUBLISHABLE,Authorization:"Bearer "+SUPABASE_CLE_PUBLISHABLE}}).catch(()=>{}); afficherDecouvrir(); };
+document.querySelectorAll(".filtreDecouvrir").forEach(b=>b.onclick=()=>{ familleDecouvrir=b.dataset.famille; afficherDecouvrir(); });
+chargerDecouvrir();
+
 $("btnAnalyser").onclick=async()=>{
   const lien=$("lien").value.trim();
   if(!lien){ message($("msgAjout"),"Colle d'abord le lien de la recette.","erreur"); return; }
@@ -508,7 +617,8 @@ $("btnAnalyser").onclick=async()=>{
     const fiche=await analyser({lien});
     fiche.lien_video=fiche.lien_video||lien;
     remplirFormulaire(fiche); $("lien").value="";
-    message($("msgAjout"),"Fiche remplie : corrige ce qu'il faut, puis enregistre.","ok");
+    if(!(fiche.ingredients||[]).length && !(fiche.etapes||[]).length){ message($("msgAjout"),"La description de cette publication ne contient pas la recette, elle est seulement dans la vidéo, qu'Instagram ne laisse pas lire au serveur. J'ai gardé le titre, la photo et le lien : fais des captures d'écran des ingrédients et des étapes dans la vidéo, puis analyse-les ci-dessous, ou remplis à la main.","erreur"); }
+    else message($("msgAjout"),"Fiche remplie : corrige ce qu'il faut, puis enregistre.","ok");
   }catch(e){
     remplirFormulaire({titre:titreDepuisLien(lien),ingredients:[],etapes:[],categories:[],mots_cles:[],lien_video:lien});
     message($("msgAjout"),e.message+" Tu peux remplir à la main ou analyser une capture d'écran, le lien vidéo est conservé.","erreur");
@@ -565,7 +675,7 @@ $("btnEnregistrer").onclick=async()=>{
     await persister(r); sauverLocal();
     $("formulaire").hidden=true; editionId=null;
     message($("msgAjout"),"Recette enregistrée : "+titre,"ok");
-    afficherCategories(); afficher(); afficherPlanning();
+    afficherCategories(); afficher(); afficherPlanning(); afficherDecouvrir();
   }catch(e){ message($("msgAjout"),e.message,"erreur"); }
 };
 
